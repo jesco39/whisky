@@ -1,6 +1,6 @@
 # whisky
 ======
 
-A countdown clock for whisky thursday.
+A countdown clock for Whisky Wednesday.
 
-Currently the countdown is set to every Thursday at 4pm PST and resets the counter at midnight Friday morning.
+Currently the countdown is set to every Wednesday at 5 PM Eastern and resets the counter at midnight Thursday morning.
