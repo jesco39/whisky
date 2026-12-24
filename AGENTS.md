@@ -1,6 +1,32 @@
 # whisky — agent notes
 
-Quick reference for AI assistants. For full architecture, see the top-level `CLAUDE.md`.
+Quick reference for AI assistants.
+
+A countdown web app to Whisky Wednesday at 5 PM Eastern. Shows days/hours/minutes/seconds with a CSS flip animation. Standard library only — no external Go or JS dependencies.
+
+## Running
+
+```bash
+go run .
+```
+
+Listens on `http://localhost:8082` (reads `PORT` env var, defaults to `8082`).
+
+## Architecture
+
+| File | Purpose |
+|------|---------|
+| **main.go** | Server entry point; embeds templates and static files; routes `GET /` and `GET /api/status` |
+| **time.go** | `getStatus()` and `nextWednesdayAt5PM()` — DST-correct via `time.LoadLocation("America/New_York")` |
+| **handlers.go** | `handleIndex` (server-renders page with countdown state) and `handleStatus` (JSON API) |
+| **templates/index.html** | Page template; injects server state via a JSON `<script>` data island |
+| **static/app.js** | Vanilla JS countdown; ticks every second, reloads on state transition |
+| **static/app.css** | Dark theme styles for the countdown display |
+
+## API Routes
+
+- `GET /` — serves the countdown page
+- `GET /api/status` — returns `{"active": bool, "secondsUntil": int}`
 
 ## Deploy
 
