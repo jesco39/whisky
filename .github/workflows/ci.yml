@@ -67,7 +67,7 @@ jobs:
           cache: false
 
       - name: Build Linux binary
-        run: GOOS=linux GOARCH=amd64 go build -o whisky-linux .
+        run: CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o whisky-linux .
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v3
@@ -91,7 +91,7 @@ jobs:
             --project=jesco39-com \
             --ssh-key-expire-after=5m \
             whisky-deploy@dunnage \
-            --command="sudo install -o whisky -g whisky -m 0755 ~/whisky-linux /opt/whisky/whisky && rm -f ~/whisky-linux && sudo systemctl restart whisky && sudo systemctl is-active --quiet whisky"
+            --command="sudo install -o whisky -g whisky -m 0755 ~/whisky-linux /opt/whisky/whisky.new && sudo mv -f /opt/whisky/whisky.new /opt/whisky/whisky && rm -f ~/whisky-linux && sudo systemctl restart whisky && sudo systemctl is-active --quiet whisky"
 
       - name: Health check
         run: |
