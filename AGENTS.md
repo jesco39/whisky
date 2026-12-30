@@ -30,6 +30,17 @@ Listens on `http://localhost:8082` (reads `PORT` env var, defaults to `8082`).
 
 ## Deploy
 
+### Automatic deploy (GitHub Actions + GCP OIDC)
+
+Merging to `main` automatically deploys `whisky` to `dunnage` via the `deploy` job in `.github/workflows/ci.yml` once the `build` job passes. It can also be triggered manually from the Actions tab via `workflow_dispatch` on `main`.
+
+- **Authentication:** GCP Workload Identity Federation (OIDC) — **zero GitHub secrets** are stored.
+- **Scope:** The `github-actions` WIF pool/provider is owner-scoped (`jesco39`) so sibling apps (`nhl-stats`, `cask`, `guest-stay`) can reuse it, while the `whisky-deployer` SA binding is strictly restricted to `jesco39/whisky` on `refs/heads/main`. Instance metadata write permissions (`whiskyDeployerInstance`) are bound only on `dunnage`, and project-level permissions (`whiskyDeployer`) are limited to read-only metadata and `compute.zoneOperations.get` polling.
+- **Binary:** Cross-compiles `GOOS=linux GOARCH=amd64 go build` (self-contained since `main.go` embeds `templates/*`, `static/*` via `//go:embed`, and `time/tzdata`), uploads to `~/whisky-linux` (avoiding `/tmp` collisions with manual `./deploy.sh`) via `gcloud compute scp` with `--ssh-key-expire-after=5m`, atomically installs to `/opt/whisky/whisky`, restarts `whisky`, and runs a health check against `https://whisky.jesco39.com/`.
+- **One-time GCP setup:** Run `bash deploy/setup-oidc.sh` (idempotent). Do **not** enable `enable-oslogin=TRUE` on `dunnage` without migrating existing local SSH keys used by `nhl-stats`, `cask`, `whisky`, and `guest-stay` (accepted trade-off: metadata-based SSH grants `whisky-deploy` membership in `google-sudoers` on `dunnage`).
+
+### Manual deploy (fallback)
+
 ```bash
 ./deploy.sh https://whisky.jesco39.com
 ```
